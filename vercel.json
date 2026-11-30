@@ -18,6 +18,14 @@
   ],
   "routes": [
     {
+      "src": "^/wishlist/?$",
+      "headers": {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "dest": "/wishlist/index.html"
+    },
+    {
       "src": "^/(?:links|links-preview|hub|link-in-bio|bio)(?:/index\\.html|\\.html)?/?$",
       "status": 307,
       "headers": {
