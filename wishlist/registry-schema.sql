@@ -63,6 +63,6 @@ begin
  end if;
  return found;
 end $$;
-revoke all on function public.vyrdict_wishlist_reserve(uuid,uuid,text,text,text),function public.vyrdict_wishlist_finish(text,boolean) from public,anon,authenticated;
-grant execute on function public.vyrdict_wishlist_reserve(uuid,uuid,text,text,text),function public.vyrdict_wishlist_finish(text,boolean) to service_role;
+revoke all on function public.vyrdict_wishlist_reserve(uuid,uuid,text,text,text),public.vyrdict_wishlist_finish(text,boolean) from public,anon,authenticated;
+grant execute on function public.vyrdict_wishlist_reserve(uuid,uuid,text,text,text),public.vyrdict_wishlist_finish(text,boolean) to service_role;
 commit;
