@@ -10,3 +10,9 @@
 #wishlist-invitation a:focus-visible{outline:3px solid #f6f0e5;outline-offset:-8px}
 @media(max-width:600px){#wishlist-invitation .wl-title{font-size:54px}#wishlist-invitation .wl-script{font-size:25px}#wishlist-invitation .wl-copy{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#wishlist-invitation .wl-open{transition:none}}
+/* Give the invitation title the same visual prominence as other editorial sections. */
+#wishlist-invitation .wl-title{font-size:clamp(72px,8vw,112px);line-height:1.03;letter-spacing:0}
+#wishlist-invitation .wl-script{font-size:36px}
+#wishlist-invitation .wl-copy{font-size:18px}
+#wishlist-invitation .wl-open{font-size:19px}
+@media(max-width:600px){#wishlist-invitation .wl-title{font-size:clamp(62px,18.2vw,86px);white-space:nowrap}#wishlist-invitation .wl-script{font-size:32px}#wishlist-invitation .wl-copy{font-size:16px}#wishlist-invitation .wl-open{font-size:18px}#wishlist-invitation .wl-content{padding-inline:12px;max-width:100%}}
