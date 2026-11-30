@@ -25,6 +25,7 @@ if(a==="create"){const title=str(b.title,100),occasion=str(b.occasion,30);if(!ti
 if(!uuid(b.id))throw new Fail(400,"Invalid wishlist.");
 const [w]=await db(W+"?id=eq."+b.id+"&owner_id=eq."+owner+"&limit=1","GET",undefined,jwt);if(!w)throw new Fail(404,"Wishlist not found.");
 if(a==="owner")return res(await listView(w,true));
+if(a==="delete"){const removed=await db(W+"?id=eq."+w.id+"&owner_id=eq."+owner,"DELETE",undefined,jwt);if(!Array.isArray(removed)||removed.length!==1)throw new Fail(404,"Wishlist not found.");return res({ok:true})}
 if(a==="settings"){const [next]=await db(W+"?id=eq."+w.id,"PATCH",{privacy:b.privacy==="private"?"private":"link",surprise:b.surprise!==false},jwt);return res(await listView(next,true))}
 if(a==="add"){const title=str(b.title,160),url=str(b.url,2048);let u;try{u=new URL(url)}catch{throw new Fail(400,"Enter a valid shopping link.")}if(!title||!["https:","http:"].includes(u.protocol)||u.username||u.password)throw new Fail(400,"Enter a name and valid shopping link.");await db(I,"POST",{wishlist_id:w.id,title,retailer_url:u.href,price_label:str(b.price,45)},jwt);return res(await listView(w,true))}
 if(a==="remove"){if(!uuid(b.item))throw new Fail(400,"Invalid gift.");await db(I+"?id=eq."+b.item+"&wishlist_id=eq."+w.id,"DELETE",undefined,jwt);return res(await listView(w,true))}
