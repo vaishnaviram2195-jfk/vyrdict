@@ -55,3 +55,18 @@
  #objects-of-interest:has(.ooi-edition03)>.ooi-cover.ooi-edition01{grid-column:3;grid-row:3}
 }
 #objects-of-interest .ooi-edition03,#objects-of-interest .ooi-edition03>img{background:transparent}
+
+/* Compact mobile shopping viewer: two stacked product rows per normal phone viewport.
+   The full-screen recording viewer and desktop viewer keep their original layout. */
+@media(max-width:900px){
+ .ooi-dialog[open]:not(.recording){display:flex;flex-direction:column;height:100dvh}
+ .ooi-dialog:not(.recording) .ooi-bar{position:relative;flex:0 0 auto;border-bottom:1px solid #d9cfc3;padding-bottom:10px}
+ .ooi-dialog:not(.recording) .ooi-track{flex:1 1 auto;min-height:0;height:auto;scroll-snap-type:y proximity;overscroll-behavior-y:contain}
+ .ooi-dialog:not(.recording) .ooi-slide{height:auto;min-height:50%;display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:center;gap:12px;padding:14px 15px;scroll-snap-stop:normal;border-bottom:1px solid #d9cfc3}
+ .ooi-dialog:not(.recording) .ooi-art{width:100%;height:auto;max-height:calc((100dvh - 120px)/2);object-fit:contain;aspect-ratio:9/16;align-self:center}
+ .ooi-dialog:not(.recording) .ooi-meta{width:100%;min-width:0;padding:0}
+ .ooi-dialog:not(.recording) .ooi-name{font-size:clamp(16px,4.6vw,21px);line-height:1.15;overflow-wrap:anywhere;margin:5px 0 7px}
+ .ooi-dialog:not(.recording) .ooi-description{font-size:12px;line-height:1.4;margin:0 0 10px;overflow-wrap:anywhere}
+ .ooi-dialog:not(.recording) .ooi-shop{display:inline-block;padding:5px 0;font-size:12px;overflow-wrap:anywhere}
+ .ooi-dialog:not(.recording) .ooi-hint{display:none}
+}
