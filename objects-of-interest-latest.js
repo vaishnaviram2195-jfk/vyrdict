@@ -1,0 +1,78 @@
+(()=>{
+"use strict";
+const target=document.getElementById("gift-index"),root=document.documentElement;
+if(!target||document.getElementById("objects-of-interest")||["finder-view","collection-view","zodiac-view"].some(c=>root.classList.contains(c)))return;
+const data=JSON.parse(document.getElementById("gift-data").textContent);
+const editions=[
+ {tag:"objects-of-interest-wine-2026-12-06",number:3,title:"Wine, but make it sculpture",cover:"/objects-of-interest-wine/cover.jpg",alt:"Wine, but make it sculpture — VYRDICT cover, burgundy and ivory lace",count:10,wine:true},
+ {tag:"objects-of-interest-03",number:2,title:"He Has Everything. Almost. — Part I",cover:"/objects-of-interest-03/cover.webp",alt:"He Has Everything. Almost. — Part I",count:10},
+ {tag:"objects-of-interest-02",number:1,title:"The Weekly Edit — Eight Curated Finds",cover:"/objects-of-interest-02/cover.webp",alt:"Eight curated objects on silver beaded striped fabric",count:8}
+];
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+const picture=(src,alt,cls)=>{const img=el("img",cls);img.src=src;img.alt=alt;img.loading="lazy";img.decoding="async";return img};
+const section=el("section","section");section.id="objects-of-interest";
+section.innerHTML='<div class="section-head"><div><p class="eyebrow" style="margin:0 0 8px;color:var(--wine);font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:700">The Weekly Edit</p><h2>Seen It. Shop It.</h2></div></div>';
+const fmt=n=>String(n).padStart(2,"0");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+function mount(config){
+ const products=data.filter(p=>p.edition===config.tag),total=products.length;
+ if(total!==config.count)return;
+ const n=fmt(config.number),label=el("p","ooi-edition-label ooi-edition"+n+"-label","Edition "+n);
+ label.hidden=true;
+ const cover=el("button","ooi-cover ooi-edition"+n+(config.wine?" ooi-wine-cover":""));
+ cover.type="button";cover.setAttribute("aria-label","Open "+config.title);
+ const coverImg=picture(config.cover,config.alt);coverImg.width=config.wine?160:864;coverImg.height=config.wine?200:1536;
+ if(config.wine)coverImg.loading="eager";
+ cover.append(coverImg);
+ const preview=el("span","ooi-desktop-preview");preview.setAttribute("aria-hidden","true");
+ const previews=config.wine?[products[2],products[9]]:products.slice(0,2);
+ previews.forEach(p=>preview.append(picture(p.image,"")));
+ cover.append(preview);section.append(label,cover);
+ const dialog=el("dialog","ooi-dialog"+(config.wine?" ooi-wine-dialog":""));
+ dialog.setAttribute("aria-label",config.title);
+ const countText=i=>fmt(i+1)+" / "+fmt(total);
+ const bar=el("header","ooi-bar"),close=el("button","ooi-close","Close ×"),count=el("span","ooi-count",countText(0)),record=el("button","ooi-record","Recording mode");
+ close.type=record.type="button";close.setAttribute("aria-label","Close board");count.setAttribute("aria-live","polite");record.hidden=new URLSearchParams(location.search).get("recording")!=="1";record.setAttribute("aria-pressed","false");
+ bar.append(close,count,record);
+ const track=el("div","ooi-track");track.tabIndex=0;track.setAttribute("aria-label","Swipe upwards to discover "+total+" products");
+ dialog.append(bar,track);document.body.append(dialog);
+ let index=0,oldOverflow="";
+ const go=i=>{index=Math.max(0,Math.min(total-1,i));track.children[index].scrollIntoView({block:"start",behavior:reduced.matches?"instant":"smooth"});count.textContent=countText(index)};
+ products.forEach((p,i)=>{
+  const slide=el("article","ooi-slide");slide.setAttribute("aria-label",(i+1)+" of "+total+": "+p.brand+" "+p.name);
+  const img=picture(p.image,p.brand+" "+p.name,"ooi-art");
+  const meta=el("div","ooi-meta");
+  meta.append(el("div","ooi-brand",p.brand),el("h3","ooi-name",p.name),el("p","ooi-description",p.note));
+  p.links.forEach((l,j)=>{
+   const special=l.url==="https://sovrn.co/ypx9ms9";
+   const link=el("a","ooi-shop",l.label+(l.paid?" (affiliate)":""));
+   link.href=l.url;link.target="_blank";link.rel=special?"sponsored noopener":l.paid?"sponsored noopener noreferrer":"noopener noreferrer";
+   if(special)link.referrerPolicy="origin";
+   link.dataset.vyrdictProduct=p.id;link.dataset.productSlug=p.id;link.dataset.vyrdictRetailerSource="seen_it_shop_it";
+   meta.append(link,el("div"));
+  });
+  const nav=el("div","ooi-desktop-nav"),prev=el("button","","←"),next=el("button","","→");prev.type=next.type="button";prev.disabled=i===0;next.disabled=i===total-1;prev.setAttribute("aria-label","Previous object");next.setAttribute("aria-label","Next object");prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);nav.append(prev,next);meta.append(nav);
+  slide.append(img,meta,el("div","ooi-hint",i===total-1?fmt(total)+" / "+fmt(total)+" · Swipe down to revisit":"↑ Swipe up for the next find"));track.append(slide);
+ });
+ function updateProductCount(){
+  if(!dialog.open)return;
+  if(matchMedia("(max-width:900px)").matches&&!dialog.classList.contains("recording")){
+   const bounds=track.getBoundingClientRect();
+   const visible=Array.from(track.children).map((slide,i)=>{const rect=slide.getBoundingClientRect();return {i,overlap:Math.max(0,Math.min(rect.bottom,bounds.bottom)-Math.max(rect.top,bounds.top)),height:rect.height}}).filter(x=>x.overlap>0);
+   if(!visible.length)return;
+   const substantial=visible.filter(x=>x.overlap>=Math.min(x.height,bounds.height)*.45),shown=substantial.length?substantial:visible;
+   index=shown[0].i;count.textContent=fmt(index+1)+(shown.length>1?"–"+fmt(shown[shown.length-1].i+1):"")+" / "+fmt(total);
+  }else{
+   index=Math.max(0,Math.min(total-1,Math.round(track.scrollTop/Math.max(track.clientHeight,1))));count.textContent=countText(index);
+  }
+ }
+ cover.onclick=()=>{oldOverflow=document.body.style.overflow;document.body.style.overflow="hidden";dialog.showModal();index=0;track.scrollTop=0;count.textContent=countText(0);track.focus({preventScroll:true});requestAnimationFrame(updateProductCount)};
+ close.onclick=()=>dialog.close();
+ dialog.addEventListener("close",()=>{document.body.style.overflow=oldOverflow;dialog.classList.remove("recording");record.textContent="Recording mode";record.setAttribute("aria-pressed","false");cover.focus({preventScroll:true})});
+ record.onclick=()=>{const on=dialog.classList.toggle("recording");record.textContent=on?"Exit recording":"Recording mode";record.setAttribute("aria-pressed",String(on));requestAnimationFrame(()=>{track.children[index].scrollIntoView({block:"start",behavior:"instant"});updateProductCount()})};
+ track.addEventListener("scroll",updateProductCount,{passive:true});window.addEventListener("resize",updateProductCount);
+ dialog.addEventListener("keydown",e=>{if(["ArrowDown","ArrowUp","PageDown","PageUp"].includes(e.key)){e.preventDefault();go(index+(["ArrowDown","PageDown"].includes(e.key)?1:-1))}});
+}
+editions.forEach(mount);
+if(section.querySelector(".ooi-cover"))target.before(section);
+})();
