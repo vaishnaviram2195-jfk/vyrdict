@@ -4,7 +4,7 @@ const target=document.getElementById("gift-index"),root=document.documentElement
 if(!target||document.getElementById("objects-of-interest")||["finder-view","collection-view","zodiac-view"].some(c=>root.classList.contains(c)))return;
 const data=JSON.parse(document.getElementById("gift-data").textContent);
 const editions=[
- {tag:"objects-of-interest-wine-2026-12-06",number:3,title:"Wine, but make it sculpture",cover:"/objects-of-interest-wine/cover.jpg",alt:"Wine, but make it sculpture — VYRDICT cover, burgundy and ivory lace",count:10,wine:true},
+ {tag:"objects-of-interest-wine-2026-12-06",number:3,title:"Wine, but make it sculpture",cover:"/objects-of-interest-wine/cover-hd.webp",alt:"Wine, but make it sculpture — VYRDICT cover, burgundy and ivory lace",count:10,wine:true},
  {tag:"objects-of-interest-03",number:2,title:"He Has Everything. Almost. — Part I",cover:"/objects-of-interest-03/cover.webp",alt:"He Has Everything. Almost. — Part I",count:10},
  {tag:"objects-of-interest-02",number:1,title:"The Weekly Edit — Eight Curated Finds",cover:"/objects-of-interest-02/cover.webp",alt:"Eight curated objects on silver beaded striped fabric",count:8}
 ];
