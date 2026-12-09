@@ -4,9 +4,9 @@ const target=document.getElementById("gift-index"),root=document.documentElement
 if(!target||document.getElementById("objects-of-interest")||["finder-view","collection-view","zodiac-view"].some(c=>root.classList.contains(c)))return;
 const data=JSON.parse(document.getElementById("gift-data").textContent);
 const editions=[
- {tag:"objects-of-interest-wine-2026-12-06",number:3,title:"Wine, but make it sculpture",cover:"/objects-of-interest-wine/cover-hd-v2.webp",alt:"Wine, but make it sculpture — VYRDICT cover, burgundy and ivory lace",count:10,wine:true},
- {tag:"objects-of-interest-03",number:2,title:"He Has Everything. Almost. — Part I",cover:"/objects-of-interest-03/cover.webp",alt:"He Has Everything. Almost. — Part I",count:10},
- {tag:"objects-of-interest-02",number:1,title:"The Weekly Edit — Eight Curated Finds",cover:"/objects-of-interest-02/cover.webp",alt:"Eight curated objects on silver beaded striped fabric",count:8}
+ {tag:"objects-of-interest-men-part-two-2026-12-09",number:3,title:"Gifts for the guy who has everything — Part Two",cover:null,alt:"Gifts for the guy who has everything — Part Two",count:10},
+ {tag:"objects-of-interest-wine-2026-12-06",number:2,title:"Wine, but make it sculpture",cover:"/objects-of-interest-wine/cover-hd-v2.webp",alt:"Wine, but make it sculpture — VYRDICT cover, burgundy and ivory lace",count:10,wine:true},
+ {tag:"objects-of-interest-03",number:1,title:"He Has Everything. Almost. — Part I",cover:"/objects-of-interest-03/cover.webp",alt:"He Has Everything. Almost. — Part I",count:10}
 ];
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const picture=(src,alt,cls)=>{const img=el("img",cls);img.src=src;img.alt=alt;img.loading="lazy";img.decoding="async";return img};
@@ -21,9 +21,7 @@ function mount(config){
  label.hidden=true;
  const cover=el("button","ooi-cover ooi-edition"+n+(config.wine?" ooi-wine-cover":""));
  cover.type="button";cover.setAttribute("aria-label","Open "+config.title);
- const coverImg=picture(config.cover,config.alt);coverImg.width=config.wine?160:864;coverImg.height=config.wine?200:1536;
- if(config.wine)coverImg.loading="eager";
- cover.append(coverImg);
+ if(config.cover){const coverImg=picture(config.cover,config.alt);coverImg.width=config.wine?160:864;coverImg.height=config.wine?200:1536;if(config.wine)coverImg.loading="eager";cover.append(coverImg);}else{const title=el("span","ooi-part-two-cover",config.title);title.style.cssText="display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:0;aspect-ratio:9/16;background:#536050;color:#fff8eb;font:600 clamp(17px,3vw,42px)/1.15 Georgia,serif;text-align:center;padding:12%;box-sizing:border-box";cover.append(title);}
  const preview=el("span","ooi-desktop-preview");preview.setAttribute("aria-hidden","true");
  const previews=config.wine?[products[2],products[9]]:products.slice(0,2);
  previews.forEach(p=>preview.append(picture(p.image,"")));
