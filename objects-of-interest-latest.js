@@ -4,9 +4,9 @@ const target=document.getElementById("gift-index"),root=document.documentElement
 if(!target||document.getElementById("objects-of-interest")||["finder-view","collection-view","zodiac-view"].some(c=>root.classList.contains(c)))return;
 const data=JSON.parse(document.getElementById("gift-data").textContent);
 const editions=[
- {tag:"objects-of-interest-men-part-two-2026-12-09",number:3,title:"Gifts for the guy who has everything — Part Two",cover:"/objects-of-interest-03/part-two-cover.webp",alt:"Gifts for the guy who has everything — Part Two",count:10},
- {tag:"objects-of-interest-wine-2026-12-06",number:2,title:"Wine, but make it sculpture",cover:"/objects-of-interest-wine/cover-hd-v2.webp",alt:"Wine, but make it sculpture — VYRDICT cover, burgundy and ivory lace",count:10,wine:true},
- {tag:"objects-of-interest-03",number:1,title:"He Has Everything. Almost. — Part I",cover:"/objects-of-interest-03/cover.webp",alt:"He Has Everything. Almost. — Part I",count:10}
+ {tag:"objects-of-interest-couples-2026-12-11",number:3,title:"Gifts for couples who don’t need another candle",cover:null,alt:"Gifts for couples who don’t need another candle",count:10,couples:true},
+ {tag:"objects-of-interest-men-part-two-2026-12-09",number:2,title:"Gifts for the guy who has everything — Part Two",cover:"/objects-of-interest-03/part-two-cover.webp",alt:"Gifts for the guy who has everything — Part Two",count:10},
+ {tag:"objects-of-interest-wine-2026-12-06",number:1,title:"Wine, but make it sculpture",cover:"/objects-of-interest-wine/cover-hd-v2.webp",alt:"Wine, but make it sculpture — VYRDICT cover, burgundy and ivory lace",count:10,wine:true}
 ];
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const picture=(src,alt,cls)=>{const img=el("img",cls);img.src=src;img.alt=alt;img.loading="lazy";img.decoding="async";return img};
@@ -19,15 +19,15 @@ function mount(config){
  if(total!==config.count)return;
  const n=fmt(config.number),label=el("p","ooi-edition-label ooi-edition"+n+"-label","Edition "+n);
  label.hidden=true;
- const cover=el("button","ooi-cover ooi-edition"+n+(config.wine?" ooi-wine-cover":""));
+ const cover=el("button","ooi-cover ooi-edition"+n+(config.wine?" ooi-wine-cover":config.couples?" ooi-couples-cover":""));
  cover.type="button";cover.setAttribute("aria-label","Open "+config.title);
- const fallbackTitle=()=>{const title=el("span","ooi-part-two-cover",config.title);title.style.cssText="display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:0;aspect-ratio:9/16;background:#536050;color:#fff8eb;font:600 clamp(17px,3vw,42px)/1.15 Georgia,serif;text-align:center;padding:12%;box-sizing:border-box";return title;};
- if(config.cover){const coverImg=picture(config.cover,config.alt);coverImg.width=config.wine?160:864;coverImg.height=config.wine?200:1536;if(config.wine)coverImg.loading="eager";if(config.tag==="objects-of-interest-men-part-two-2026-12-09")coverImg.addEventListener("error",()=>coverImg.replaceWith(fallbackTitle()),{once:true});cover.append(coverImg);}else{cover.append(fallbackTitle());}
+ const fallbackTitle=()=>{const title=el("span","ooi-part-two-cover",config.title);title.style.cssText="display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:0;aspect-ratio:9/16;background:"+(config.couples?"#ae5c49":"#536050")+";color:#fff8eb;font:600 clamp(17px,3vw,42px)/1.15 Georgia,serif;text-align:center;padding:12%;box-sizing:border-box";return title;};
+ if(config.cover){const coverImg=picture(config.cover,config.alt);coverImg.width=config.wine?160:864;coverImg.height=config.wine?200:1536;if(config.wine)coverImg.loading="eager";if(config.couples||config.tag==="objects-of-interest-men-part-two-2026-12-09")coverImg.addEventListener("error",()=>coverImg.replaceWith(fallbackTitle()),{once:true});cover.append(coverImg);}else{cover.append(fallbackTitle());}
  const preview=el("span","ooi-desktop-preview");preview.setAttribute("aria-hidden","true");
- const previews=config.wine?[products[2],products[9]]:products.slice(0,2);
+ const previews=config.wine?[products[2],products[9]]:config.couples?[products[6],products[2]]:products.slice(0,2);
  previews.forEach(p=>preview.append(picture(p.image,"")));
  cover.append(preview);section.append(label,cover);
- const dialog=el("dialog","ooi-dialog"+(config.wine?" ooi-wine-dialog":""));
+ const dialog=el("dialog","ooi-dialog"+(config.wine?" ooi-wine-dialog":config.couples?" ooi-couples-dialog":""));
  dialog.setAttribute("aria-label",config.title);
  const countText=i=>fmt(i+1)+" / "+fmt(total);
  const bar=el("header","ooi-bar"),close=el("button","ooi-close","Close ×"),count=el("span","ooi-count",countText(0)),record=el("button","ooi-record","Recording mode");
@@ -50,6 +50,7 @@ function mount(config){
    link.dataset.vyrdictProduct=p.id;link.dataset.productSlug=p.id;link.dataset.vyrdictRetailerSource="seen_it_shop_it";
    meta.append(link,el("div"));
   });
+  if(p.infoUrl){const info=el("a","ooi-design-info","Discover the design ↗");info.href=p.infoUrl;info.target="_blank";info.rel="noopener noreferrer";info.style.cssText="font:600 12px Arial,sans-serif;color:inherit;text-decoration:underline";meta.append(info);}
   const nav=el("div","ooi-desktop-nav"),prev=el("button","","←"),next=el("button","","→");prev.type=next.type="button";prev.disabled=i===0;next.disabled=i===total-1;prev.setAttribute("aria-label","Previous object");next.setAttribute("aria-label","Next object");prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);nav.append(prev,next);meta.append(nav);
   slide.append(img,meta,el("div","ooi-hint",i===total-1?fmt(total)+" / "+fmt(total)+" · Swipe down to revisit":"↑ Swipe up for the next find"));track.append(slide);
  });
