@@ -70,3 +70,9 @@
  .ooi-dialog:not(.recording) .ooi-shop{display:inline-block;padding:5px 0;font-size:12px;overflow-wrap:anywhere}
  .ooi-dialog:not(.recording) .ooi-hint{display:none}
 }
+
+/* Couples edit: same product-only photography, cream backdrop and two-up mobile viewer. */
+#objects-of-interest .ooi-couples-cover .ooi-desktop-preview{background:#f5eee5}
+#objects-of-interest .ooi-couples-cover .ooi-desktop-preview>img{object-fit:contain!important;mix-blend-mode:multiply}
+.ooi-couples-dialog:not(.recording) .ooi-art{mix-blend-mode:multiply;object-fit:contain!important;aspect-ratio:auto!important}
+.ooi-couples-cover .ooi-part-two-cover{height:100%;aspect-ratio:9/16;min-width:0}
