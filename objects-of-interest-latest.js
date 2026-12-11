@@ -10,6 +10,14 @@ const editions=[
 ];
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const picture=(src,alt,cls)=>{const img=el("img",cls);img.src=src;img.alt=alt;img.loading="lazy";img.decoding="async";return img};
+// Merchandise photos own their fallback lifecycle; never let the generic handler hide their grid slot.
+function productPicture(p,cls,onMissing){
+ const img=el("img",cls);img.alt=p.brand+" "+p.name;img.loading="lazy";img.decoding="async";
+ img.dataset.vyrdictFallbackBound="2";
+ const sources=[...new Set([p.image,...(p.imageAlternates||[])].filter(Boolean))];let i=0;
+ function next(){if(++i<sources.length){img.src=sources[i];return;}img.hidden=true;onMissing?.();}
+ img.addEventListener("error",next);img.src=sources[0]||"";return img;
+}
 const section=el("section","section");section.id="objects-of-interest";
 section.innerHTML='<div class="section-head"><div><p class="eyebrow" style="margin:0 0 8px;color:var(--wine);font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:700">The Weekly Edit</p><h2>Seen It. Shop It.</h2></div></div>';
 const fmt=n=>String(n).padStart(2,"0");
@@ -25,7 +33,7 @@ function mount(config){
  if(config.cover){const coverImg=picture(config.cover,config.alt);coverImg.width=config.wine?160:864;coverImg.height=config.wine?200:1536;if(config.wine)coverImg.loading="eager";if(config.couples||config.tag==="objects-of-interest-men-part-two-2026-12-09")coverImg.addEventListener("error",()=>coverImg.replaceWith(fallbackTitle()),{once:true});cover.append(coverImg);}else{cover.append(fallbackTitle());}
  const preview=el("span","ooi-desktop-preview");preview.setAttribute("aria-hidden","true");
  const previews=config.wine?[products[2],products[9]]:config.couples?[products[6],products[2]]:products.slice(0,2);
- previews.forEach(p=>preview.append(picture(p.image,"")));
+ previews.forEach(p=>{const slot=el("span","ooi-preview-media");const img=productPicture(p,"",()=>slot.classList.add("ooi-image-missing"));img.alt="";slot.append(img);preview.append(slot);});
  cover.append(preview);section.append(label,cover);
  const dialog=el("dialog","ooi-dialog"+(config.wine?" ooi-wine-dialog":config.couples?" ooi-couples-dialog":""));
  dialog.setAttribute("aria-label",config.title);
@@ -39,7 +47,7 @@ function mount(config){
  const go=i=>{index=Math.max(0,Math.min(total-1,i));track.children[index].scrollIntoView({block:"start",behavior:reduced.matches?"instant":"smooth"});count.textContent=countText(index)};
  products.forEach((p,i)=>{
   const slide=el("article","ooi-slide");slide.setAttribute("aria-label",(i+1)+" of "+total+": "+p.brand+" "+p.name);
-  const img=picture(p.image,p.brand+" "+p.name,"ooi-art");
+  const media=el("div","ooi-media");const img=productPicture(p,"ooi-art",()=>{media.classList.add("ooi-image-missing");media.append(el("span","ooi-image-status","Product photo temporarily unavailable"));});media.append(img);
   const meta=el("div","ooi-meta");
   meta.append(el("div","ooi-brand",p.brand),el("h3","ooi-name",p.name),el("p","ooi-description",p.note));
   p.links.forEach((l,j)=>{
@@ -52,7 +60,7 @@ function mount(config){
   });
   if(p.infoUrl){const info=el("a","ooi-design-info","Discover the design ↗");info.href=p.infoUrl;info.target="_blank";info.rel="noopener noreferrer";info.style.cssText="font:600 12px Arial,sans-serif;color:inherit;text-decoration:underline";meta.append(info);}
   const nav=el("div","ooi-desktop-nav"),prev=el("button","","←"),next=el("button","","→");prev.type=next.type="button";prev.disabled=i===0;next.disabled=i===total-1;prev.setAttribute("aria-label","Previous object");next.setAttribute("aria-label","Next object");prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);nav.append(prev,next);meta.append(nav);
-  slide.append(img,meta,el("div","ooi-hint",i===total-1?fmt(total)+" / "+fmt(total)+" · Swipe down to revisit":"↑ Swipe up for the next find"));track.append(slide);
+  slide.append(media,meta,el("div","ooi-hint",i===total-1?fmt(total)+" / "+fmt(total)+" · Swipe down to revisit":"↑ Swipe up for the next find"));track.append(slide);
  });
  function updateProductCount(){
   if(!dialog.open)return;
