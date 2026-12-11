@@ -95,8 +95,9 @@ for(const select of currencyControls)select.addEventListener("change",()=>change
 function updateSaved(){by("saved-nav").textContent="Saved ("+saved.size+")";try{localStorage.setItem("vyrdict-gift-saved-v1",JSON.stringify([...saved]));}catch(e){}}
 function card(p){
 const n=element("article","product");n.id="gift-"+p.id;
-const im=element("img");im.src=p.image;im.alt=p.brand+" "+p.name;im.loading="lazy";im.decoding="async";
-im.addEventListener("error",()=>{im.removeAttribute("src");im.alt="Image unavailable — see original guide";},{once:true});
+const im=element("img");im.alt=p.brand+" "+p.name;im.loading="lazy";im.decoding="async";im.dataset.vyrdictFallbackBound="2";
+const photos=[...new Set([p.image,...(p.imageAlternates||[])].filter(Boolean))];let photoIndex=0;
+im.addEventListener("error",()=>{if(++photoIndex<photos.length){im.src=photos[photoIndex];return;}im.alt="Product photo temporarily unavailable";im.style.objectFit="contain";});im.src=photos[0]||"";
 n.append(im);
 const save=element("button","save",saved.has(p.id)?"♥":"♡");save.type="button";save.setAttribute("aria-label","Save "+p.name);save.setAttribute("aria-pressed",String(saved.has(p.id)));save.addEventListener("click",()=>{saved.has(p.id)?saved.delete(p.id):saved.add(p.id);updateSaved();if(board==="saved")render();else{save.textContent=saved.has(p.id)?"♥":"♡";save.setAttribute("aria-pressed",String(saved.has(p.id)));}});n.append(save);
 n.append(element("div","brand",p.brand),element("h3","",p.name));
