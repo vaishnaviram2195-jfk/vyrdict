@@ -4,7 +4,7 @@ const target=document.getElementById("gift-index"),root=document.documentElement
 if(!target||document.getElementById("objects-of-interest")||["finder-view","collection-view","zodiac-view"].some(c=>root.classList.contains(c)))return;
 const data=JSON.parse(document.getElementById("gift-data").textContent);
 const editions=[
- {tag:"objects-of-interest-couples-2026-12-11",number:3,title:"Gifts for couples who don’t need another candle",cover:null,alt:"Gifts for couples who don’t need another candle",count:10,couples:true},
+ {tag:"objects-of-interest-couples-2026-12-11",number:3,title:"Gifts for couples who don’t need another candle",cover:"/objects-of-interest-03/couples-cover.webp",alt:"Gifts for couples who don’t need another candle",count:10,couples:true},
  {tag:"objects-of-interest-men-part-two-2026-12-09",number:2,title:"Gifts for the guy who has everything — Part Two",cover:"/objects-of-interest-03/part-two-cover.webp",alt:"Gifts for the guy who has everything — Part Two",count:10},
  {tag:"objects-of-interest-wine-2026-12-06",number:1,title:"Wine, but make it sculpture",cover:"/objects-of-interest-wine/cover-hd-v2.webp",alt:"Wine, but make it sculpture — VYRDICT cover, burgundy and ivory lace",count:10,wine:true}
 ];
