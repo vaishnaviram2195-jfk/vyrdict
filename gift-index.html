@@ -4309,7 +4309,6 @@ function init(){
  repeat.setAttribute("aria-hidden","true");
  const items=[];
  pairs.forEach(({cover,dialog},edition)=>{
-  items.push({cover,dialog,edition,index:-1});
   Array.from(dialog.querySelectorAll(".ooi-track > .ooi-slide")).forEach((slide,index)=>{
    const id=slide.querySelector("[data-vyrdict-product]")?.dataset.vyrdictProduct,p=byId.get(id);
    if(p)items.push({p,cover,dialog,edition,index});
@@ -4329,13 +4328,6 @@ function init(){
   if(button!==item.cover)d.addEventListener("close",()=>{pauseFor();requestAnimationFrame(()=>{if(button.isConnected&&button.tabIndex>=0)button.focus({preventScroll:true});});},{once:true});
  }
  function build(item,copy){
-  if(!item.p){
-   if(!copy)return item.cover;
-   const b=el("button","ooi-ticker-cover-copy");b.type="button";b.tabIndex=-1;
-   const art=Array.from(item.cover.children).find(x=>!x.matches(".ooi-desktop-preview"));
-   if(art){const clone=art.cloneNode(true);clone.removeAttribute("id");if(clone.tagName==="IMG"){clone.loading="lazy";clone.addEventListener("error",()=>{const t=el("span","ooi-part-two-cover",item.dialog.getAttribute("aria-label"));clone.replaceWith(t);},{once:true});}b.append(clone);}
-   b.addEventListener("click",()=>open(item,b));return b;
-  }
   const p=item.p,b=el("button","ooi-ticker-product");b.type="button";if(copy)b.tabIndex=-1;
   b.setAttribute("aria-label","View "+p.brand+" "+p.name);
   const photo=el("span","ooi-ticker-photo"),img=el("img");img.alt="";img.loading="lazy";img.decoding="async";img.dataset.vyrdictFallbackBound="2";
@@ -4346,6 +4338,7 @@ function init(){
   b.addEventListener("click",()=>open(item,b));return b;
  }
  items.forEach(item=>{first.append(build(item,false));repeat.append(build(item,true));});
+ covers.forEach(cover=>cover.remove());
  section.querySelectorAll(":scope > .ooi-edition-label").forEach(n=>n.remove());
  track.append(first,repeat);viewport.append(track);section.append(controls,viewport);section.classList.add("ooi-ticker-ready");
  function cycleWidth(){return repeat.offsetLeft-first.offsetLeft}
