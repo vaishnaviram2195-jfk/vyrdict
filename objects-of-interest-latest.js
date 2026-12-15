@@ -53,13 +53,13 @@ function mount(config){
   meta.append(el("div","ooi-brand",p.brand),el("h3","ooi-name",p.name),el("p","ooi-description",p.note));
   p.links.forEach((l,j)=>{
    const special=l.url==="https://sovrn.co/ypx9ms9";
-   const link=el("a","ooi-shop",l.label+(l.paid?" (affiliate)":""));
+   const link=el("a","ooi-shop"+(j===0?" vyrdict-shop-cta":""),j===0?"Shop the find ↗"+(l.paid?" (affiliate)":""):l.label+(l.paid?" (affiliate)":""));if(j===0){link.title=l.label;link.setAttribute("aria-label","Shop "+p.name+(l.paid?" (affiliate link)":"")+" — opens retailer in a new tab");}
    link.href=l.url;link.target="_blank";link.rel=special?"sponsored noopener":l.paid?"sponsored noopener noreferrer":"noopener noreferrer";
    if(special)link.referrerPolicy="origin";
    link.dataset.vyrdictProduct=p.id;link.dataset.productSlug=p.id;link.dataset.vyrdictRetailerSource="seen_it_shop_it";
    meta.append(link,el("div"));
   });
-  if(p.infoUrl){const info=el("a","ooi-design-info","Discover the design ↗");info.href=p.infoUrl;info.target="_blank";info.rel="noopener noreferrer";info.style.cssText="font:600 12px Arial,sans-serif;color:inherit;text-decoration:underline";meta.append(info);}
+  if(p.infoUrl){const info=el("a","ooi-design-info"+(!p.links.length?" vyrdict-shop-cta vyrdict-design-cta":""),"Discover the design ↗");info.href=p.infoUrl;info.target="_blank";info.rel="noopener noreferrer";if(p.links.length)info.style.cssText="font:600 12px Arial,sans-serif;color:inherit;text-decoration:underline";meta.append(info);}
   const nav=el("div","ooi-desktop-nav"),prev=el("button","","←"),next=el("button","","→");prev.type=next.type="button";prev.disabled=i===0;next.disabled=i===total-1;prev.setAttribute("aria-label","Previous object");next.setAttribute("aria-label","Next object");prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);nav.append(prev,next);meta.append(nav);
   slide.append(media,meta,el("div","ooi-hint",i===total-1?fmt(total)+" / "+fmt(total)+" · Swipe down to revisit":"↑ Swipe up for the next find"));track.append(slide);
  });

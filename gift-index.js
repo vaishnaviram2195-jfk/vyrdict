@@ -93,6 +93,14 @@ function changeCurrency(c){
 syncBudgets();updateDisclosure();
 for(const select of currencyControls)select.addEventListener("change",()=>changeCurrency(select.value));
 function updateSaved(){by("saved-nav").textContent="Saved ("+saved.size+")";try{localStorage.setItem("vyrdict-gift-saved-v1",JSON.stringify([...saved]));}catch(e){}}
+function retailerLink(p,link,primary){
+ const a=element("a","retailer"+(primary?" vyrdict-shop-cta":""),primary?"Shop the find ↗"+(link.paid?" (affiliate)":""):link.label+(link.paid?" (affiliate)":""));
+ a.href=link.url;a.target="_blank";a.rel=link.url==="https://sovrn.co/ypx9ms9"?"sponsored noopener":link.paid?"sponsored noopener noreferrer":"noopener noreferrer";
+ if(link.url==="https://sovrn.co/ypx9ms9")a.referrerPolicy="origin";
+ a.dataset.vyrdictProduct=p.id;a.dataset.productSlug=p.id;a.dataset.vyrdictRetailerSource="gift_encyclopedia";
+ if(primary){a.setAttribute("aria-label","Shop "+p.name+(link.paid?" (affiliate link)":"")+" — opens retailer in a new tab");a.title=link.label;}
+ return a;
+}
 function card(p){
 const n=element("article","product");n.id="gift-"+p.id;
 const im=element("img");im.alt=p.brand+" "+p.name;im.loading="lazy";im.decoding="async";im.dataset.vyrdictFallbackBound="2";
@@ -102,9 +110,11 @@ n.append(im);
 const save=element("button","save",saved.has(p.id)?"♥":"♡");save.type="button";save.setAttribute("aria-label","Save "+p.name);save.setAttribute("aria-pressed",String(saved.has(p.id)));save.addEventListener("click",()=>{saved.has(p.id)?saved.delete(p.id):saved.add(p.id);updateSaved();if(board==="saved")render();else{save.textContent=saved.has(p.id)?"♥":"♡";save.setAttribute("aria-pressed",String(saved.has(p.id)));}});n.append(save);
 n.append(element("div","brand",p.brand),element("h3","",p.name));
 const info=priceInfo(p);n.append(element("div","fine",info===null?"Check current retailer price":(info.estimated?"Approx. ":"")+formatMoney(info.value,activeCurrency)));
+if(p.links[0])n.append(retailerLink(p,p.links[0],true));
+else if(p.infoUrl){const a=element("a","vyrdict-shop-cta vyrdict-design-cta","Discover the design ↗");a.href=p.infoUrl;a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label","Discover "+p.name+" — design concept, no verified shopping link");n.append(a);}
 const note=element("div","gift-note");note.append(element("b","","The VYRDICT Gift Note"),document.createTextNode(p.note||"Explore the original editorial guide for our take."));n.append(note);
 if(p.detail){const d=element("details");d.append(element("summary","","Shopping notes"),element("p","",p.detail));n.append(d);}
-for(const link of p.links){const a=element("a","retailer",link.label+(link.paid?" (affiliate)":""));a.href=link.url;a.target="_blank";a.rel=link.url==="https://sovrn.co/ypx9ms9"?"sponsored noopener":link.paid?"sponsored noopener noreferrer":"noopener noreferrer";if(link.url==="https://sovrn.co/ypx9ms9")a.referrerPolicy="origin";a.dataset.vyrdictProduct=p.id;a.dataset.productSlug=p.id;a.dataset.vyrdictRetailerSource="gift_encyclopedia";n.append(a);}if(p.infoUrl){const info=element("a","design-info","Discover the design ↗");info.href=p.infoUrl;info.target="_blank";info.rel="noopener noreferrer";info.style.cssText="display:inline-block;color:inherit;text-decoration:underline;font-size:12px;margin-top:5px";n.append(info);}
+for(const link of p.links.slice(1)){n.append(retailerLink(p,link,false));}if(p.infoUrl&&p.links.length){const info=element("a","design-info","Discover the design ↗");info.href=p.infoUrl;info.target="_blank";info.rel="noopener noreferrer";info.style.cssText="display:inline-block;color:inherit;text-decoration:underline;font-size:12px;margin-top:5px";n.append(info);}
 if(p.source){const source=element("a","source","Read the original edit ↗");source.href=p.source;n.append(source);}return n;
 }
 function render(){const q=by("query").value.trim().toLowerCase(),budget=by("budget").value;
