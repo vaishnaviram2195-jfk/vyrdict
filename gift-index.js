@@ -42,6 +42,33 @@ function priceInfo(p){
   return validPrice(value)?{value,estimated:true,source}:null;
 }
 function price(p){return priceInfo(p)?.value??null}
+function priceDisplay(p){
+ const row=element("div","vyrdict-price-block");
+ const values=Object.entries(p.price||{}).filter(([c,v])=>supported(c)&&validPrice(v));
+ const info=priceInfo(p);
+ if(!p.links?.length||!values.length){
+  row.classList.add("vyrdict-price-unlisted");
+  row.append(element("span","vyrdict-price-amount",p.links?.length?"Check retailer price":"Design concept"));
+  return row;
+ }
+ const native=values.find(([c])=>c===activeCurrency)||values[0];
+ const c=info?activeCurrency:native[0], amount=info?info.value:native[1];
+ const exact=amount===Math.round(amount);
+ const from=/listed from|final price depends on|marble US\$140; travertine US\$120/i.test(p.detail||"");
+ const reference=element("span","vyrdict-price-amount",(from?"From ":"")+(info?.estimated?"≈ ":"")+formatMoney(amount,c,exact));
+ const label=element("span","vyrdict-price-context",info?.estimated?"Estimated · reference price":"Reference price");
+ if(p.price_checked_at){row.title="Price last checked "+p.price_checked_at+". Final price and availability may change.";}
+ else row.title="Catalogue reference; check retailer for current price and availability.";
+ if(p.id==="summer-buns-stone-pill-box"){row.title="Travertine US$120; marble US$140. Preorder; confirm current variant price.";}
+ row.append(reference,label);return row;
+}
+window.VyrdictPriceDisplay=priceDisplay;
+function refreshExternalPrices(){
+ document.querySelectorAll("[data-vyrdict-price-id]").forEach(node=>{
+  const p=products.find(x=>x.id===node.dataset.vyrdictPriceId);if(!p)return;
+  const next=priceDisplay(p);next.dataset.vyrdictPriceId=p.id;node.replaceWith(next);
+ });
+}
 const finderForm=by("finder-form"),finderBudget=finderForm.querySelector('select[name="budget"]');
 const finderCurrency=element("select");finderCurrency.name="currency";finderCurrency.setAttribute("aria-label","Display currency");
 const finderLabel=element("label","","Currency");finderLabel.append(finderCurrency);finderBudget.closest("label").before(finderLabel);
@@ -80,7 +107,7 @@ async function loadRates(){
       if(!validate(next))throw Error("Incomplete reference rates");
       rates=next;fxDate=dates.sort()[0];try{localStorage.setItem(fxKey,JSON.stringify({rates,date:fxDate,fetchedAt:Date.now()}))}catch{}
     }
-  }catch{}finally{fxPending=false;updateDisclosure();if(collectionView)render()}
+  }catch{}finally{fxPending=false;updateDisclosure();if(collectionView)render();refreshExternalPrices()}
 }
 function changeCurrency(c){
   if(!supported(c))return;
@@ -88,7 +115,7 @@ function changeCurrency(c){
   try{localStorage.setItem(currencyKey,c)}catch{}
   syncBudgets(true);
   const url=new URL(location.href);url.searchParams.set("currency",c);url.searchParams.delete("budget");history.replaceState(null,"",url);
-  updateDisclosure();if(collectionView)render();loadRates();
+  updateDisclosure();if(collectionView)render();refreshExternalPrices();loadRates();
 }
 syncBudgets();updateDisclosure();
 for(const select of currencyControls)select.addEventListener("change",()=>changeCurrency(select.value));
@@ -109,7 +136,7 @@ im.addEventListener("error",()=>{if(++photoIndex<photos.length){im.src=photos[ph
 n.append(im);
 const save=element("button","save",saved.has(p.id)?"♥":"♡");save.type="button";save.setAttribute("aria-label","Save "+p.name);save.setAttribute("aria-pressed",String(saved.has(p.id)));save.addEventListener("click",()=>{saved.has(p.id)?saved.delete(p.id):saved.add(p.id);updateSaved();if(board==="saved")render();else{save.textContent=saved.has(p.id)?"♥":"♡";save.setAttribute("aria-pressed",String(saved.has(p.id)));}});n.append(save);
 n.append(element("div","brand",p.brand),element("h3","",p.name));
-const info=priceInfo(p);n.append(element("div","fine",info===null?"Check current retailer price":(info.estimated?"Approx. ":"")+formatMoney(info.value,activeCurrency)));
+n.append(priceDisplay(p));
 if(p.links[0])n.append(retailerLink(p,p.links[0],true));
 else if(p.infoUrl){const a=element("a","vyrdict-shop-cta vyrdict-design-cta","Discover the design ↗");a.href=p.infoUrl;a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label","Discover "+p.name+" — design concept, no verified shopping link");n.append(a);}
 const note=element("div","gift-note");note.append(element("b","","The VYRDICT Gift Note"),document.createTextNode(p.note||"Explore the original editorial guide for our take."));n.append(note);
