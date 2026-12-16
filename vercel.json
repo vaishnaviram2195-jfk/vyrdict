@@ -3,6 +3,9 @@
   "functions": {
     "api/home-stable.js": {
       "maxDuration": 30
+    },
+    "api/product-seo.js": {
+      "includeFiles": "gift-index.html"
     }
   },
   "headers": [
@@ -103,6 +106,10 @@
         "Location": "/gifts/all/",
         "Cache-Control": "no-store"
       }
+    },
+    {
+      "src": "^/product/(?<slug>[a-z0-9-]+)/?$",
+      "dest": "/api/product-seo?slug=$slug"
     },
     {
       "src": "^/(?:research|product(?:/.*)?|category(?:/.*)?|collection(?:/.*)?|search|score-discovery|viral-10|creators(?:/.*)?|saved|studio(?:/.*)?|links(?:-preview)?/(?:studio|work)(?:/.*)?)/?$",

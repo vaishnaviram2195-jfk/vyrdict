@@ -133,9 +133,9 @@ const n=element("article","product");n.id="gift-"+p.id;
 const im=element("img");im.alt=p.brand+" "+p.name;im.loading="lazy";im.decoding="async";im.dataset.vyrdictFallbackBound="2";
 const photos=[...new Set([p.image,...(p.imageAlternates||[])].filter(Boolean))];let photoIndex=0;
 im.addEventListener("error",()=>{if(++photoIndex<photos.length){im.src=photos[photoIndex];return;}im.alt="Product photo temporarily unavailable";im.style.objectFit="contain";});im.src=photos[0]||"";
-n.append(im);
+const productUrl="/product/"+encodeURIComponent(p.id)+"/";const imageLink=element("a","gift-product-image-link");imageLink.href=productUrl;imageLink.style.display="block";imageLink.setAttribute("aria-label","View "+p.name+" on VYRDICT");imageLink.append(im);n.append(imageLink);
 const save=element("button","save",saved.has(p.id)?"♥":"♡");save.type="button";save.setAttribute("aria-label","Save "+p.name);save.setAttribute("aria-pressed",String(saved.has(p.id)));save.addEventListener("click",()=>{saved.has(p.id)?saved.delete(p.id):saved.add(p.id);updateSaved();if(board==="saved")render();else{save.textContent=saved.has(p.id)?"♥":"♡";save.setAttribute("aria-pressed",String(saved.has(p.id)));}});n.append(save);
-n.append(element("div","brand",p.brand),element("h3","",p.name));
+const heading=element("h3");const titleLink=element("a","gift-product-title-link",p.name);titleLink.href=productUrl;titleLink.style.textDecoration="none";heading.append(titleLink);n.append(element("div","brand",p.brand),heading);
 n.append(priceDisplay(p));
 if(p.links[0])n.append(retailerLink(p,p.links[0],true));
 else if(p.infoUrl){const a=element("a","vyrdict-shop-cta vyrdict-design-cta","Discover the design ↗");a.href=p.infoUrl;a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label","Discover "+p.name+" — design concept, no verified shopping link");n.append(a);}
