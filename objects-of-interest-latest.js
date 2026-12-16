@@ -51,7 +51,7 @@ function mount(config){
   const media=el("div","ooi-media");const img=productPicture(p,"ooi-art",()=>{media.classList.add("ooi-image-missing");media.append(el("span","ooi-image-status","Product photo temporarily unavailable"));});media.append(img);
   const meta=el("div","ooi-meta");
   meta.append(el("div","ooi-brand",p.brand),el("h3","ooi-name",p.name),el("p","ooi-description",p.note));
-  if(window.VyrdictPriceDisplay){const price=window.VyrdictPriceDisplay(p);price.dataset.vyrdictPriceId=p.id;meta.append(price);}
+
   p.links.forEach((l,j)=>{
    const special=l.url==="https://sovrn.co/ypx9ms9";
    const link=el("a","ooi-shop"+(j===0?" vyrdict-shop-cta":""),j===0?"Shop the find ↗"+(l.paid?" (affiliate)":""):l.label+(l.paid?" (affiliate)":""));if(j===0){link.title=l.label;link.setAttribute("aria-label","Shop "+p.name+(l.paid?" (affiliate link)":"")+" — opens retailer in a new tab");}
