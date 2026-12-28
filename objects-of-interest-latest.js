@@ -85,4 +85,59 @@ function mount(config){
 }
 editions.forEach(mount);
 if(section.querySelector(".ooi-cover"))target.before(section);
+
+// The dessert reel is editorial: recipes and creator links are not retailer clicks.
+// Reuse the published Art of Hosting article so credits/photos stay in sync.
+function mountDessertEdit(){
+ const cycles=[...section.querySelectorAll(".ooi-ticker-cycle")];
+ if(cycles.length!==2||section.dataset.dessertEditMounted)return false;
+ section.dataset.dessertEditMounted="true";
+ const articleUrl="/editorial/hosting-desserts.html";
+ function cover(copy){
+  const a=el("a","ooi-ticker-cover-copy");
+  a.href=articleUrl;a.setAttribute("aria-label","Open Desserts Almost Too Beautiful to Eat");
+  a.style.textDecoration="none";if(copy)a.tabIndex=-1;
+  const title=el("span","ooi-part-two-cover","Desserts Almost Too Beautiful to Eat.");
+  title.style.cssText="display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;background:#722d42;color:#fff8eb;font:600 clamp(17px,3vw,34px)/1.15 Georgia,serif;text-align:center;padding:12%;box-sizing:border-box";
+  a.append(title);return a;
+ }
+ function dessertCard(item,copy){
+  const card=el("article","ooi-ticker-product ooi-dessert-card"),view=el("a","ooi-ticker-view");
+  view.href=articleUrl;view.style.textDecoration="none";view.setAttribute("aria-label","Explore "+item.name+" in the dessert edit");if(copy)view.tabIndex=-1;
+  const photo=el("span","ooi-ticker-photo"),img=el("img");
+  img.alt=item.name;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.dataset.vyrdictFallbackBound="2";
+  const sources=[...new Set(item.images.filter(Boolean))];let i=0;
+  function missing(){if(++i<sources.length){img.src=sources[i];return}img.hidden=true;photo.append(el("span","ooi-image-status","View dessert in the editorial"))}
+  img.addEventListener("error",missing);if(sources.length)img.src=sources[0];else missing();
+  photo.append(img);
+  const caption=el("span","ooi-ticker-caption");caption.append(el("span","ooi-ticker-brand",item.credit),el("span","ooi-ticker-name",item.name));view.append(photo,caption);
+  const link=el("a","ooi-ticker-shop",item.url?item.label:"View dessert edit ↗");
+  link.href=item.url||articleUrl;
+  link.style.cssText="box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:10px 8px;border:1px solid #722d42;border-radius:2px;color:#722d42;font:600 12px/1.2 Arial,sans-serif;text-decoration:none";
+  if(item.url){link.target="_blank";link.rel="noopener noreferrer"}if(copy)link.tabIndex=-1;
+  card.append(view,link);return card;
+ }
+ const covers=cycles.map((cycle,index)=>{const a=cover(index>0);cycle.prepend(a);return a;});
+ fetch(articleUrl,{credentials:"same-origin"}).then(response=>{if(!response.ok)throw new Error("Dessert edit unavailable");return response.text()}).then(html=>{
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  const items=[...doc.querySelectorAll(".dessert-grid > .dessert")].map(node=>{
+   const image=node.querySelector("img.food-photo"),source=node.querySelector("a.read"),name=node.querySelector("h2")?.textContent.trim();
+   const credit=node.querySelector(".credit")?.textContent.trim()||"The Art of Hosting";
+   const images=[image?.getAttribute("src"),image?.dataset.backup,image?.dataset.alternate,image?.dataset.fallback,image?.dataset.fallbackProxy];
+   const url=source?.getAttribute("href")||"";
+   return {name,credit,images,url:/^https:\/\//i.test(url)?url:"",label:source?.textContent.trim()||"View dessert edit ↗"};
+  }).filter(item=>item.name);
+  if(items.length!==10)throw new Error("Dessert edit must contain ten entries");
+  cycles.forEach((cycle,index)=>{const fragment=document.createDocumentFragment();items.forEach(item=>fragment.append(dessertCard(item,index>0)));covers[index].after(fragment);});
+ }).catch(()=>{/* The leading editorial link remains available if the detail fetch fails. */});
+ return true;
+}
+function startDessertEdit(){
+ if(mountDessertEdit())return;
+ const observer=new MutationObserver(()=>{if(mountDessertEdit())observer.disconnect()});
+ observer.observe(section,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),10000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startDessertEdit,{once:true});else startDessertEdit();
+
 })();
