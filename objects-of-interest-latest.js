@@ -4,6 +4,7 @@ const target=document.getElementById("gift-index"),root=document.documentElement
 if(!target||document.getElementById("objects-of-interest")||["finder-view","collection-view","zodiac-view"].some(c=>root.classList.contains(c)))return;
 const data=JSON.parse(document.getElementById("gift-data").textContent);
 const editions=[
+ {tag:"art-of-gifting-2027",number:5,title:"New Year. Old Traditions.",count:10},
  {tag:"unique-rare-watches-2026-12-14",number:4,title:"Unique & Rare Watches",count:10},
  {tag:"objects-of-interest-couples-2026-12-11",number:3,title:"Gifts for couples who don’t need another candle",cover:"/objects-of-interest-03/couples-cover.webp",alt:"Gifts for couples who don’t need another candle",count:10,couples:true},
  {tag:"objects-of-interest-men-part-two-2026-12-09",number:2,title:"Gifts for the guy who has everything — Part Two",cover:"/objects-of-interest-03/part-two-cover.webp",alt:"Gifts for the guy who has everything — Part Two",count:10},
@@ -117,7 +118,12 @@ function mountDessertEdit(){
   if(item.url){link.target="_blank";link.rel="noopener noreferrer"}if(copy)link.tabIndex=-1;
   card.append(view,link);return card;
  }
- const covers=cycles.map((cycle,index)=>{const a=cover(index>0);cycle.prepend(a);return a;});
+ const covers=cycles.map((cycle,index)=>{
+  const a=cover(index>0);
+  const newest=[...cycle.querySelectorAll('[data-ticker-edition="art-of-gifting-2027"]')];
+  if(newest.length)newest[newest.length-1].after(a);else cycle.prepend(a);
+  return a;
+ });
  fetch(articleUrl,{credentials:"same-origin"}).then(response=>{if(!response.ok)throw new Error("Dessert edit unavailable");return response.text()}).then(html=>{
   const doc=new DOMParser().parseFromString(html,"text/html");
   const items=[...doc.querySelectorAll(".dessert-grid > .dessert")].map(node=>{
